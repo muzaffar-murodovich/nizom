@@ -7,7 +7,7 @@ Hub) is never downloaded: deploy/deploy.sh copies its files into ``model_dir``.
 
 import hashlib
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -21,6 +21,7 @@ log = logging.getLogger(__name__)
 
 DIM = 384
 MAX_TOKENS = 512
+MAX_BATCH_TOKENS = 1024  # padded tokens in one batch of passages (see Embedder)
 
 
 @dataclass(frozen=True)
@@ -139,8 +140,33 @@ def ensure_model(spec: ModelSpec, model_dir: Path) -> Path:
     return root
 
 
+def batches(lengths: Sequence[int], size: int, max_tokens: int | None) -> Iterator[range]:
+    """Consecutive batches of at most ``size`` items and ``max_tokens`` padded tokens.
+
+    ``lengths`` are sorted ascending, so a batch pads to its last item. An item longer than
+    ``max_tokens`` still gets a batch of its own.
+    """
+    start = 0
+    while start < len(lengths):
+        end = start + 1
+        while (
+            end < len(lengths)
+            and end - start < size
+            and (max_tokens is None or (end - start + 1) * lengths[end] <= max_tokens)
+        ):
+            end += 1
+        yield range(start, end)
+        start = end
+
+
 class Embedder:
     """e5 embeddings: ``query: `` / ``passage: `` prefixes, mean pooling, L2 normalized."""
+
+    # Attention memory grows with batch × tokens²: on myserver 4 passages of 512 tokens take
+    # 345 MB on top of the loaded model, 8 take 763 MB, and 32 do not fit the nightly update's
+    # 900 MB (killed every night from 2026-12-03). Speed on one CPU thread does not depend on the
+    # batch. scripts/embed_file.py lifts the cap on GPU.
+    max_batch_tokens: int | None = MAX_BATCH_TOKENS
 
     def __init__(
         self, model_dir: Path, model: str = DEFAULT_MODEL, threads: int | None = None
@@ -163,7 +189,9 @@ class Embedder:
         return len(self.tokenizer.encode(text, add_special_tokens=False).ids)
 
     def _embed(self, texts: Sequence[str]) -> np.ndarray:
-        encodings = self.tokenizer.encode_batch(list(texts))
+        return self._run(self.tokenizer.encode_batch(list(texts)))
+
+    def _run(self, encodings: list) -> np.ndarray:
         width = max(len(e.ids) for e in encodings)
         ids = np.zeros((len(encodings), width), dtype=np.int64)
         mask = np.zeros_like(ids)
@@ -181,12 +209,17 @@ class Embedder:
     def passages(self, texts: Sequence[str], batch_size: int = 32) -> np.ndarray:
         if not texts:
             return np.zeros((0, DIM), dtype=np.float32)
+        encodings = self.tokenizer.encode_batch(
+            [f"passage: {embedding_text(text)}" for text in texts]
+        )
         # Sort by length so a batch pads to similar sizes; restore order afterwards.
-        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        order = sorted(range(len(texts)), key=lambda i: len(encodings[i].ids))
         out = np.zeros((len(texts), DIM), dtype=np.float32)
-        for start in range(0, len(order), batch_size):
-            idx = order[start : start + batch_size]
-            out[idx] = self._embed([f"passage: {embedding_text(texts[i])}" for i in idx])
+        for idx in batches(
+            [len(encodings[i].ids) for i in order], batch_size, self.max_batch_tokens
+        ):
+            rows = [order[i] for i in idx]
+            out[rows] = self._run([encodings[i] for i in rows])
         return out
 
     def query(self, text: str) -> np.ndarray:

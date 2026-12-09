@@ -34,6 +34,7 @@ def _load(onnx: str, provider: str, threads: int) -> None:
     path = Path(onnx)
     _embedder = Embedder.__new__(Embedder)  # skip the Hub download of the live model
     _embedder.tokenizer = load_tokenizer(path.parent / "tokenizer.json")
+    _embedder.max_batch_tokens = None  # --batch alone sets the size; GPUs have the memory
     options = ort.SessionOptions()
     options.intra_op_num_threads = threads
     # The CPU arena keeps the largest batch's buffers for every shape seen (5.7 GB on home).

@@ -14,7 +14,8 @@ Nice=10
 NoNewPrivileges=true
 PrivateTmp=true
 # Polite crawling takes ~15 min at most (400 requests); the model loads only when needed.
+# Peak: model ~560 MB + one batch of passages (MAX_BATCH_TOKENS in nizom/index/embed.py).
 TimeoutStartSec=2h
-MemoryMax=900M
+MemoryMax=1200M
 CPUQuota=50%
 Environment=OMP_NUM_THREADS=1

@@ -1,7 +1,7 @@
 import pytest
 from tokenizers import Tokenizer, models, pre_tokenizers
 
-from nizom.index.embed import DEFAULT_MODEL, MODELS, ensure_model, load_tokenizer
+from nizom.index.embed import DEFAULT_MODEL, MODELS, batches, ensure_model, load_tokenizer
 
 
 def test_load_tokenizer_drops_saved_padding_and_truncation(tmp_path):
@@ -27,3 +27,15 @@ def test_local_model_is_never_downloaded(tmp_path, monkeypatch):
     assert MODELS[DEFAULT_MODEL].repo.startswith("local/")
     with pytest.raises(RuntimeError, match="not on the Hub"):
         ensure_model(MODELS[DEFAULT_MODEL], tmp_path)
+
+
+def test_batches_cap_padded_tokens():
+    lengths = [10, 20, 100, 300, 500, 512, 600]
+    got = [list(b) for b in batches(lengths, size=32, max_tokens=1024)]
+    # 4 × 300 would pad to 1200 tokens, 2 × 500 to 1000; an item over the cap goes alone
+    assert got == [[0, 1, 2], [3, 4], [5], [6]]
+
+
+def test_batches_size_and_no_cap():
+    assert [list(b) for b in batches([5] * 5, size=2, max_tokens=None)] == [[0, 1], [2, 3], [4]]
+    assert list(batches([], size=32, max_tokens=1024)) == []
