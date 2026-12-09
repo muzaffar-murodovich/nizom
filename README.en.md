@@ -10,7 +10,11 @@ and others) finds the article that answers a user's question in the current text
 - **Price:** free. 30 searches and 200 other calls per day, 10 per minute.
 - **Corpus:** 15,810 acts in force (Uzbek, Latin script): the Constitution, codes, laws,
   presidential decrees and resolutions, Cabinet of Ministers resolutions, ministry orders.
-  491,947 chunks, refreshed from lex.uz every night.
+  Full text is searchable for 10,432 of them (2026-11-09, 491,947 chunks; the live count is on
+  the [nizom.org](https://nizom.org) homepage). Most of the rest are amending acts: their changes
+  are already in the current edition of the main act, so only their metadata (title, number,
+  date) is kept, and `find_document` finds them. A few dozen acts exist only as PDF. Refreshed
+  from lex.uz every night.
 
 ## Connecting
 

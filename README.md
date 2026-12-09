@@ -8,7 +8,11 @@ topadi, o'qiydi va javobda moddaga aniq havola beradi.
 - **Narx:** bepul. Kuniga 30 ta qidiruv va 200 ta boshqa so'rov, daqiqasiga 10 ta.
 - **Korpus:** 15 810 ta amaldagi hujjat (o'zbek tili, lotin yozuvi): Konstitutsiya, kodekslar,
   qonunlar, Prezident farmon va qarorlari, Vazirlar Mahkamasi qarorlari, idoralar buyruqlari.
-  491 947 ta bo'lak, har kecha lex.uz'dan yangilanadi.
+  Ulardan 10 432 tasining to'liq matni qidiriladi (2026-11-09, 491 947 ta bo'lak; joriy son
+  [nizom.org](https://nizom.org) bosh sahifasida). Qolganlari asosan o'zgartirish kirituvchi
+  aktlar: ularning o'zgarishlari asosiy hujjatning amaldagi tahririda bor, shuning uchun ulardan
+  faqat rekvizitlar (nomi, raqami, sanasi) saqlanadi va `find_document` ularni topadi. Bir necha
+  o'nta hujjat faqat PDF ko'rinishida. Har kecha lex.uz'dan yangilanadi.
 
 ## Ulanish
 
