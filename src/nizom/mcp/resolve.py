@@ -162,14 +162,29 @@ def resolve_document(conn: psycopg.Connection, ref: str | int) -> Resolved:
     return resolve_by_name(conn, text)
 
 
+CODE_KINDS = ("kodeks", "konstitutsiya")
+
+
+def _is_code(doc: DocumentRow) -> bool:
+    return doc.doc_kind in CODE_KINDS and doc.in_force
+
+
 def resolve_by_name(
     conn: psycopg.Connection,
     text: str,
     where: str = "TRUE",
     params: Sequence = (),
     limit: int = 5,
+    *,
+    prefer_code: bool = True,
 ) -> Resolved:
-    """Fuzzy title match; one document only when it clearly beats the others."""
+    """Fuzzy title match; one document only when it clearly beats the others.
+
+    Every act whose title contains the name scores the same: "Mehnat kodeksi" scores 1.0 in
+    "…Mehnat kodeksining 192-moddasiga oʻzgartirish…" too. On a tie a code in force comes first,
+    and with ``prefer_code`` it wins outright; two tied codes (the two parts of the Civil code)
+    are offered without the acts that amend them.
+    """
     query = fold(text)
     if len(query) < 3:
         return Resolved(None, [])
@@ -180,7 +195,8 @@ def resolve_by_name(
             SELECT {DOC_COLUMNS}, word_similarity(%s, title_norm) AS ws
             FROM documents
             WHERE %s <%% title_norm AND {where}
-            ORDER BY ws DESC, (status = 'in_force') DESC, similarity(%s, title_norm) DESC
+            ORDER BY ws DESC, (doc_kind IN ('kodeks', 'konstitutsiya')) DESC,
+                (status = 'in_force') DESC, similarity(%s, title_norm) DESC
             LIMIT {int(limit)}
             """,
             [query, query, *params, query],
@@ -192,6 +208,12 @@ def resolve_by_name(
     runner_up = found[1][1] if len(found) > 1 else 0.0
     if score >= NAME_MIN and score - runner_up >= NAME_MARGIN:
         return Resolved(best, [])
+    if prefer_code and score >= NAME_MIN:
+        codes = [d for d, s in found if s == score and _is_code(d)]
+        if len(codes) == 1:
+            return Resolved(codes[0], [])
+        if codes:
+            return Resolved(None, codes)
     # Several equally good names ("Fuqarolik kodeksi" has two parts): let the client choose,
     # but do not offer titles that only share a word or two.
     return Resolved(None, [d for d, s in found if s >= score - NAME_MARGIN * 1.5])
