@@ -39,7 +39,9 @@ log = logging.getLogger(__name__)
 RECHECK_DAYS = 7
 PENDING_EVERY = timedelta(days=2)
 ROTATE_AFTER = timedelta(days=7)  # an ordinary document is fetched at most once a week
-DEFAULT_BUDGET = 400  # requests per night: ≈15 minutes at one request per 2 seconds
+# Requests per night. Two per document (page + card), so 1200 recheck ≈596 documents: the whole
+# base (15 881) in ≈27 nights instead of 81 with 400. ≈48 min at 2.4 s per request (measured).
+DEFAULT_BUDGET = 1200
 # Titles of acts that change other acts. Their links are rechecked for a week; links from other
 # acts (a district decision citing the Civil code) only once, the next night.
 _AMENDS_RE = re.compile(

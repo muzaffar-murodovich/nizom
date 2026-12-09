@@ -21,6 +21,7 @@ from nizom.crawler.pipeline import (
     parsed_ids,
     sample_ids,
 )
+from nizom.crawler.update import DEFAULT_BUDGET
 from nizom.db import connect, migrate
 from nizom.index.embed import DEFAULT_MODEL, MODELS, embed_name
 
@@ -130,7 +131,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--send", action="store_true", help="send to Telegram instead of printing")
 
     p = sub.add_parser("update", help="nightly: new and amended acts from lex.uz → index")
-    p.add_argument("--budget", type=int, default=400, help="max lex.uz requests (default 400)")
+    p.add_argument(
+        "--budget", type=int, default=DEFAULT_BUDGET, help=f"max lex.uz requests ({DEFAULT_BUDGET})"
+    )
     p.add_argument("--dry-run", action="store_true", help="read the RSS feed only, write nothing")
     p.add_argument("--model", default=DEFAULT_MODEL, choices=sorted(MODELS))
 

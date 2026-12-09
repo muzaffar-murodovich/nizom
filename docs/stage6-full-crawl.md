@@ -39,7 +39,7 @@ sinab ko'rdik. Endi butun kutubxonani olib kelamiz. Kitoblarni bittadan, shoshma
   bir-biriga to'g'ri kelmaydi: "Qaror" shaklida Prezident, Vazirlar Mahkamasi va hokimlarning
   qarorlari aralash keladi. Toifa filtri hali o'rganilmagan.
 - Tungi `update` faqat `konstitutsiya` va `kodeks` turidagi yangi hujjatlarni qo'shadi
-  (`SCOPE_KINDS`). Navbat bilan tekshirish kechasiga 400 ta so'rov bilan cheklangan.
+  (`SCOPE_KINDS`). Navbat bilan tekshirish kechasiga 1 200 ta so'rov bilan cheklangan (2026-12-09 gacha 400).
 
 ## Hajm va vaqt hisobi
 
@@ -157,7 +157,8 @@ qidiruvda ko'rsatmaydi, lekin `find_document` "kuchini yo'qotgan" deb javob bera
 - `SCOPE_KINDS` butun qamrovga kengaytiriladi. RSS'dagi yangi hujjat qamrovda bo'lsa (turi va
   organi bo'yicha), u yuklanib, indeksga qo'shiladi.
 - **Navbat bilan tekshirish.** Hozir har bir hujjat kamida haftada bir marta tekshiriladi.
-  22 ming hujjat va kechasiga 400 ta so'rov bilan bitta aylanish ≈55 kun davom etadi. Buni
+  Kechasiga 400 ta so'rov bilan 196 ta hujjat tekshirilardi va 15 881 ta hujjatni aylanish 81 kun
+  olardi. 2026-12-09 dan 1 200 ta so'rov: ≈596 ta hujjat, aylanish ≈27 kun. Buni
   qabul qilamiz, chunki asosiy yo'l boshqa: o'zgartirish kirituvchi hujjat RSS'da chiqadi va u
   havola qilgan hujjatlar o'sha kechasi tekshiriladi. Navbat — faqat sug'urta. Navbatda
   kodekslar va qonunlar haftada bir marta, qolganlari navbat bilan tekshiriladi.

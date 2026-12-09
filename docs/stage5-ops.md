@@ -80,9 +80,9 @@ Demak lex.uz o'zgarish kelayotganini o'zi ko'rsatadi. Shuning uchun uch yo'l bir
    hujjatga o'zgartirish kiritilmoqda (asos: O'RQ-1186, 02.11.2026), matn hali yangilanmagan"
    degan qator chiqadi. AI shuni hisobga olib javob beradi.
 3. **Navbat bilan aylanib chiqish (zaxira yo'l).** Har kecha eng uzoq vaqt tekshirilmagan
-   hujjatlar qayta yuklanadi. Bir kechada eng ko'pi bilan 400 ta so'rov yuboriladi (≈15 daqiqa).
-   Hozirgi 86 ta hujjat har kecha to'liq tekshiriladi. To'liq korpusda (≈22 ming hujjat) bitta
-   aylanish ≈110 kun oladi. Bu yo'l faqat 1- va 2-yo'l o'tkazib yuborgan holatlar uchun kerak:
+   hujjatlar qayta yuklanadi. Bir kechada eng ko'pi bilan 1 200 ta so'rov yuboriladi (≈48 daqiqa; 2026-12-09 gacha 400 ta).
+   Hozirgi 86 ta hujjat har kecha to'liq tekshiriladi. To'liq korpusda (15 881 hujjat) bitta
+   aylanish 400 ta so'rov bilan 81 kun, 1 200 ta bilan ≈27 kun oladi. Bu yo'l faqat 1- va 2-yo'l o'tkazib yuborgan holatlar uchun kerak:
    masalan, hujjat kuchini yo'qotgani boshqa hujjat orqali emas, kartochkada ko'rsatilgan bo'lsa.
 
 Hujjatni qayta tekshirish: sahifa va kartochka yuklanadi, parse qilinadi, `index_document`
@@ -105,7 +105,7 @@ crawl_state   doc_id PK, checked_at, changed_at, recheck_until, last_error
 rss_seen      doc_id PK, title, seen_at, links (int[])
 ```
 
-Buyruq: `nizom update [--budget 400] [--dry-run]`. Oxirida hisobot qaytaradi: yangi,
+Buyruq: `nizom update [--budget 1200] [--dry-run]`. Oxirida hisobot qaytaradi: yangi,
 o'zgargan, kuchini yo'qotgan va xato bergan hujjatlar. Bu hisobot ertalabki xabarga qo'shiladi.
 
 Yangilash `myserver`ning o'zida ishlaydi. Embedding modeli alohida jarayonga yuklanadi
