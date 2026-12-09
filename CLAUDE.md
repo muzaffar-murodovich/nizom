@@ -65,8 +65,8 @@ Bosqichlar holati `PLAN.md`ning 8-bo'limida. 1–5-bosqichlar bajarildi (har bir
 "Natija" bo'limi bor, tajribalar `docs/stage2-experiments.md`da). Xizmat
 `https://nizom.org`da ishlayapti (to'liq korpus). Har kecha
 `nizom update` lex.uz'dan yangilaydi, zaxira `home`ga ko'chiriladi, xatolar va ertalabki
-hisobot Telegram'ga (@qonunshunosbot) keladi (`docs/stage5-ops.md`). 6-bosqich jarayonda
-(`docs/stage6-full-crawl.md`): 15 810 ta amaldagi lotin hujjat yuklab olindi, parser v2 bilan
+hisobot Telegram'ga (@qonunshunosbot) keladi (`docs/stage5-ops.md`). 6-bosqich bajarildi
+(`docs/stage6-full-crawl.md`): xizmat 2026-11-25 dan ommaga ochiq, real foydalanuvchilar bor. 15 810 ta amaldagi lotin hujjat yuklab olindi, parser v2 bilan
 parse qilindi va server bazasiga indekslandi (491 947 bo'lak, HNSW qurilgan, tungi update timer'i
 yoqilgan). To'liq bazada aniq savollarda R@10 0,875, R@8 0,865 (R@1 0,538), maqsad
 0,85 bajarildi (6j). Xizmatda: fine-tune qilingan embedding modeli `e5-small-e6-int8/q1` (fayllari HF'da emas,
@@ -74,7 +74,7 @@ yoqilgan). To'liq bazada aniq savollarda R@10 0,875, R@8 0,865 (R@1 0,538), maqs
 `mmarco-uz-rr1-int8` (`home`dagi `data/models/local__mmarco-uz-rr1`, top 30, 256 token,
 `NIZOM_RERANK_TOP`); FTS'da noun lemmalari (`text/lemmas.tsv.gz`, uzmorph'dan,
 `scripts/build_lemmas.py`), `COMMON_DF` 2 %, vektor og'irligi 1,5. Serverda bitta qidiruv 2–3 s,
-asosiy vaqt reranker. Ommaga ochish kechiktirilgan. O'qitish to'plami: `scripts/train_data.py`,
+asosiy vaqt reranker. O'qitish to'plami: `scripts/train_data.py`,
 `data/train/pairs.jsonl` (`home`da), 1 849 juftlik (6f). Birinchi fine-tune (ft1, 1 506 juftlik,
 `scripts/finetune_e5.py`, 6g) 72k bo'lakli pool'da hybrid R@10 ni 0,688 → 0,769 ga, vector'ni
 0,385 → 0,697 ga ko'tardi (reranker'siz, `scripts/vector_lab.py`). Serverga: `scripts/export_onnx.py`
@@ -82,8 +82,9 @@ asosiy vaqt reranker. Ommaga ochish kechiktirilgan. O'qitish to'plami: `scripts/
 (seed shovqini ±0,02), model `home`da `data/models/gpu1/e6`. Butun korpus GPU'da qayta embedding
 qilindi (`scripts/embed_file.py`, `scripts/load_vectors.py`, 6i). Butun aktni "yangi tahrirda"
 bayon qilgan 32 ta o'zgartirish qonuni o'z nomi bilan ko'rsatiladi ("Prokuratura toʻgʻrisidagi
-Qonun (257-II tahririda)") va har doim to'liq indekslanadi (6l). Keyingi ish: ommaga ochishga
-tayyorgarlik.
+Qonun (257-II tahririda)") va har doim to'liq indekslanadi (6l). Hujjat nomi bo'yicha murojaatda
+(`get_article("Mehnat kodeksi")`) sarlavhasi shu nomdan boshlanadigan amaldagi hujjat, keyin
+kodeks yutadi, unga o'zgartirish kiritgan aktlar emas (`mcp/resolve.py`, 2026-12-09).
 
 Baholash (6k, 6l): uchta mustaqil to'plam, hammasida qat'iy va hakam bilan R@10 yoziladi.
 - `eval/questions_llm_full.yaml` (300, `aniq`/`noaniq`, `dev`/`test` teglari). **Sozlash faqat

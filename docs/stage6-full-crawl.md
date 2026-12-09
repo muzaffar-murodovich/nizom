@@ -1,7 +1,8 @@
 # 6-bosqich: to'liq yuklab olish va bepul ommaga ochish
 
-Holat (2026-11-08): to'liq yuklab olish `myserver`da ketyapti (pastda "Bajarilganlar va
-dizayndan farqlar"). Indekslash, baholash va ommaga ochish hali oldinda. Tegishli hujjatlar:
+Holat (2026-12-09): bosqich bajarildi. To'liq baza indekslangan, qidiruv sifati o'lchangan, xizmat
+2026-11-25 dan ommaga ochiq va real foydalanuvchilar uni ishlatmoqda (pastda "Ommaga ochish").
+Tegishli hujjatlar:
 [PLAN.md](../PLAN.md) (1-, 2- va 8-bo'limlar), [lex.uz tadqiqoti](research/lexuz.md) (6-, 8.4- va
 9-bo'limlar), [1-bosqich](stage1-parser-crawler.md) (crawler), [5-bosqich](stage5-ops.md) (tungi
 yangilash, zaxira nusxa).
@@ -191,7 +192,16 @@ siqilmaydi), 14 ta nusxa ≈25 GB, ya'ni server diskiga sig'maydi. **Taklif:**
 
 ## Ommaga ochish
 
-To'liq baza tayyor bo'lib, sifat tekshirilgandan keyin:
+**Natija (2026-12-09):** xizmat 2026-11-25 dan ommaga ochiq (birinchi tashqi foydalanuvchilar shu
+kuni ro'yxatdan o'tgan). `robots.txt` va bosh sahifa tayyor. Huquqshunos tasdig'i (2-band)
+kerak emas deb topildi: bazada faqat ism-familiya va email saqlanadi, bunday ma'lumotni serveri
+O'zbekistonda bo'lmagan xizmatlar ham saqlaydi (foydalanuvchi qarori). Ochilgandan keyin:
+tungi `update` 2026-12-03 dan xotira tugashidan to'xtab qolgan edi, embedding batch'i token
+bo'yicha cheklandi va `MemoryMax` 1200M qilindi (2026-12-09). Hujjat nomi bo'yicha murojaat
+("Mehnat kodeksi", "Sudlar toʻgʻrisida") o'zgartirish aktlari ro'yxatini emas, hujjatning
+o'zini qaytaradi (2026-12-09).
+
+Dastlabki reja:
 
 1. **`robots.txt`** (bizning saytda): bosh sahifa, `/maxfiylik`, `/shartlar` ochiq; `/mcp`,
    `/auth/*` va OAuth manzillari (`/authorize`, `/token`, `/register`) yopiq.
@@ -216,7 +226,7 @@ To'liq baza tayyor bo'lib, sifat tekshirilgandan keyin:
   `search_law` p95 ≤ 1 s.
 - Tungi `update` to'liq bazada xatosiz ishlaydi va yangi qamrovdagi hujjatni qo'shadi.
 - Zaxira nusxa yangi hajmda ishlaydi va bir marta tiklab ko'rilgan.
-- `robots.txt` va bosh sahifa tayyor, huquqshunos javob bergan.
+- `robots.txt` va bosh sahifa tayyor. (Huquqshunos tasdig'i kerak emas deb topildi, yuqorida.)
 
 ## Modullar va fayllar
 
