@@ -467,7 +467,7 @@ def find_document(
     if not found and query and not looks_like_number(query):
         abbr = abbreviation(query)
         name = resolve_by_name(
-            conn, abbr or query, " AND ".join(where), params, limit, prefer_code=False
+            conn, abbr or query, " AND ".join(where), params, limit, pick_named=False
         )
         found = [name.document] if name.document else name.candidates
     if not found:

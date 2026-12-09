@@ -194,20 +194,46 @@ def test_act_set_out_anew_is_indexed_in_full(corpus, fixture_html):
     assert "Omonatlar toʻgʻrisidagi Qonun" in tools.get_document(corpus, str(restating)).text
 
 
-def test_code_name_beats_acts_that_mention_it(corpus, fixture_html):
-    """Live bug: "Mehnat kodeksi" scored 1.0 in amending acts too and gave a list of five."""
-    rivals = {
-        -7380871: "Oʻzbekiston Respublikasining Mehnat kodeksiga oʻzgartirish kiritish toʻgʻrisida",
-        -1406382: "Oʻzbekiston Respublikasi mehnat kodeksining 192-moddasiga oʻzgartish kiritish",
-    }
+def _index_rivals(conn, fixture_html, rivals: dict[int, str]) -> None:
+    """Acts whose titles contain another act's name (amending acts), text from a fixture."""
     card = parse_card(fixture_html("card1_in_force.html"), 0)
     for lex_id, title in rivals.items():
         document = parse_document(fixture_html("doc_law_omonatlar.html"), lex_id)
         document = document.model_copy(update={"title": title, "number": None})
         update = {"lex_id": lex_id, "form": "Закон", "bodies": []}
-        index_document(corpus, document, card.model_copy(update=update), FakeEmbedder())
+        index_document(conn, document, card.model_copy(update=update), FakeEmbedder())
+
+
+def test_code_name_beats_acts_that_mention_it(corpus, fixture_html):
+    """Live bug: "Mehnat kodeksi" scored 1.0 in amending acts too and gave a list of five."""
+    _index_rivals(
+        corpus,
+        fixture_html,
+        {
+            -7380871: "Oʻzbekiston Respublikasining Mehnat kodeksiga oʻzgartirish kiritish haqida",
+            -1406382: "Oʻzbekiston Respublikasi mehnat kodeksining 192-moddasiga oʻzgartish",
+        },
+    )
     for name in ("Mehnat kodeksi", "mehnat kodeksi 2022"):
         assert tools.get_article(corpus, name, "161").text.startswith("# Mehnat kodeksi, 161")
     # find_document still lists the rivals, the code first
     found = tools.find_document(corpus, "Mehnat kodeksi")
     assert found.count == 3 and found.text.startswith("1. Mehnat kodeksi")
+
+
+def test_law_name_beats_acts_that_amend_it(corpus, fixture_html):
+    name = "Banklardagi omonatlarni himoya qilish kafolatlari toʻgʻrisida"
+    _index_rivals(
+        corpus,
+        fixture_html,
+        {
+            -7500001: f"“{name}”gi Qonunga oʻzgartirish kiritish haqida",
+            -7500002: f"Qonun OʻRQ-1100: “{name}”gi Oʻzbekiston Respublikasi Qonuniga qoʻshimcha",
+        },
+    )
+    # the act in force wins over the amending acts and its own old edition (lost force)
+    assert tools.get_article(
+        corpus, "banklardagi omonatlarni himoya qilish kafolatlari toʻgʻrisida", "1"
+    ).text.startswith("# Banklardagi")
+    found = tools.find_document(corpus, name)
+    assert found.count == 3 and str(LAW) in found.text.splitlines()[0]

@@ -165,8 +165,17 @@ def resolve_document(conn: psycopg.Connection, ref: str | int) -> Resolved:
 CODE_KINDS = ("kodeks", "konstitutsiya")
 
 
+NAME_POOL = 20  # rows ranked before ``limit`` applies: the act itself may tie with 5 others
+
+
 def _is_code(doc: DocumentRow) -> bool:
     return doc.doc_kind in CODE_KINDS and doc.in_force
+
+
+def _named(doc: DocumentRow, query: str) -> bool:
+    """The title starts with the name: "Banklar va bank faoliyati toʻgʻrisida" → the law itself
+    ("…toʻgʻrisidagi Qonun (OʻRQ-580 tahririda)"), not "Qonun OʻRQ-831: “Banklar…”gi…"."""
+    return doc.in_force and fold(doc.display_title).startswith(query)
 
 
 def resolve_by_name(
@@ -176,14 +185,15 @@ def resolve_by_name(
     params: Sequence = (),
     limit: int = 5,
     *,
-    prefer_code: bool = True,
+    pick_named: bool = True,
 ) -> Resolved:
     """Fuzzy title match; one document only when it clearly beats the others.
 
     Every act whose title contains the name scores the same: "Mehnat kodeksi" scores 1.0 in
-    "…Mehnat kodeksining 192-moddasiga oʻzgartirish…" too. On a tie a code in force comes first,
-    and with ``prefer_code`` it wins outright; two tied codes (the two parts of the Civil code)
-    are offered without the acts that amend them.
+    "…Mehnat kodeksining 192-moddasiga oʻzgartirish…" too, and "Sudlar toʻgʻrisida" in the acts
+    that amend that law. On a tie, acts in force whose title starts with the name come first,
+    then codes; with ``pick_named`` a single one of them wins outright, and several (the two
+    parts of the Civil code) are offered without the rest.
     """
     query = fold(text)
     if len(query) < 3:
@@ -195,28 +205,29 @@ def resolve_by_name(
             SELECT {DOC_COLUMNS}, word_similarity(%s, title_norm) AS ws
             FROM documents
             WHERE %s <%% title_norm AND {where}
-            ORDER BY ws DESC, (doc_kind IN ('kodeks', 'konstitutsiya')) DESC,
-                (status = 'in_force') DESC, similarity(%s, title_norm) DESC
-            LIMIT {int(limit)}
+            ORDER BY ws DESC, (status = 'in_force') DESC, similarity(%s, title_norm) DESC
+            LIMIT {max(int(limit), NAME_POOL)}
             """,
             [query, query, *params, query],
         ).fetchall()
     found = [(DocumentRow(*row[:-1]), row[-1]) for row in rows]
     if not found:
         return Resolved(None, [])
+    found.sort(key=lambda p: (-p[1], not _named(p[0], query), not _is_code(p[0])))
     best, score = found[0]
     runner_up = found[1][1] if len(found) > 1 else 0.0
     if score >= NAME_MIN and score - runner_up >= NAME_MARGIN:
         return Resolved(best, [])
-    if prefer_code and score >= NAME_MIN:
-        codes = [d for d, s in found if s == score and _is_code(d)]
-        if len(codes) == 1:
-            return Resolved(codes[0], [])
-        if codes:
-            return Resolved(None, codes)
-    # Several equally good names ("Fuqarolik kodeksi" has two parts): let the client choose,
-    # but do not offer titles that only share a word or two.
-    return Resolved(None, [d for d, s in found if s >= score - NAME_MARGIN * 1.5])
+    if pick_named and score >= NAME_MIN:
+        tied = [d for d, s in found if s == score]
+        named = [d for d in tied if _named(d, query)] or [d for d in tied if _is_code(d)]
+        if len(named) == 1:
+            return Resolved(named[0], [])
+        if named:
+            return Resolved(None, named[:limit])
+    # Several equally good names: let the client choose, but do not offer titles that only
+    # share a word or two.
+    return Resolved(None, [d for d, s in found if s >= score - NAME_MARGIN * 1.5][:limit])
 
 
 _SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
